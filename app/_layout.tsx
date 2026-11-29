@@ -8,10 +8,11 @@ function BackButton() {
   return (
     <Pressable
       onPress={() => router.replace('/')}
+      hitSlop={12}
       style={{ paddingHorizontal: 12, paddingVertical: 8 }}
     >
-      <Text style={{ color: '#2563eb', fontSize: 16, fontWeight: '600' }}>
-        ‹ Back
+      <Text style={{ color: '#222222', fontSize: 28, fontWeight: '300' }}>
+        ‹
       </Text>
     </Pressable>
   );
@@ -29,7 +30,14 @@ export default function RootLayout() {
             contentStyle: { backgroundColor: '#f5f6fa' },
           }}
         >
-          <Stack.Screen name="index" options={{ title: 'My Tasks' }} />
+          <Stack.Screen
+  name="index"
+  options={{
+    title: 'My Tasks',
+    headerBackVisible: false,
+    headerLeft: () => null,
+  }}
+/>
           <Stack.Screen
             name="new-task"
             options={{
