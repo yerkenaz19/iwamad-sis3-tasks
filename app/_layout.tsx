@@ -13,11 +13,29 @@ export default function RootLayout() {
             headerTintColor: '#222222',
             headerTitleStyle: { fontWeight: '600' },
             contentStyle: { backgroundColor: '#f5f6fa' },
+            headerBackTitle: 'Back',
           }}
         >
-          <Stack.Screen name="index" options={{ title: 'My Tasks' }} />
-          <Stack.Screen name="new-task" options={{ title: 'New Task' }} />
-          <Stack.Screen name="tasks/[id]" options={{ title: 'Task Details' }} />
+          <Stack.Screen
+            name="index"
+            options={{ title: 'My Tasks' }}
+          />
+
+          <Stack.Screen
+            name="new-task"
+            options={{
+              title: 'New Task',
+              headerBackVisible: true,
+            }}
+          />
+
+          <Stack.Screen
+            name="tasks/[id]"
+            options={{
+              title: 'Task Details',
+              headerBackVisible: true,
+            }}
+          />
         </Stack>
       </TasksProvider>
     </GestureHandlerRootView>
