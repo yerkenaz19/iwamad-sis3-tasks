@@ -1,12 +1,13 @@
 
+import { useState } from 'react';
 import {
   View,
   Text,
   Pressable,
   StyleSheet,
-  Alert,
+  Modal,
 } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, Stack } from 'expo-router';
 import { useTasks } from '../../context/TasksContext';
 
 export default function TaskDetailsScreen() {
@@ -15,23 +16,12 @@ export default function TaskDetailsScreen() {
 
   const { getTask, deleteTask } = useTasks();
   const task = getTask(taskId);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const handleDelete = () => {
-    Alert.alert(
-      'Delete task',
-      'Are you sure you want to delete this task?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () => {
-            deleteTask(taskId);
-            router.replace('/');
-          },
-        },
-      ]
-    );
+    deleteTask(taskId);
+    setShowDeleteDialog(false);
+    router.replace('/');
   };
 
   if (!Number.isFinite(taskId) || !task) {
@@ -53,6 +43,8 @@ export default function TaskDetailsScreen() {
 
   return (
     <View style={styles.container}>
+      <Stack.Screen options={{ title: task.title }} />
+
       <View style={styles.card}>
         <Text style={styles.label}>TASK DETAILS</Text>
         <Text style={styles.title}>{task.title}</Text>
@@ -72,10 +64,48 @@ export default function TaskDetailsScreen() {
           styles.deleteButton,
           pressed && styles.pressed,
         ]}
-        onPress={handleDelete}
+        onPress={() => setShowDeleteDialog(true)}
       >
         <Text style={styles.buttonText}>Delete Task</Text>
       </Pressable>
+
+      <Modal
+        visible={showDeleteDialog}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowDeleteDialog(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.dialog}>
+            <Text style={styles.dialogTitle}>Delete task</Text>
+            <Text style={styles.dialogMessage}>
+              Are you sure you want to delete this task?
+            </Text>
+
+            <View style={styles.dialogActions}>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.cancelButton,
+                  pressed && styles.pressed,
+                ]}
+                onPress={() => setShowDeleteDialog(false)}
+              >
+                <Text style={styles.cancelText}>Cancel</Text>
+              </Pressable>
+
+              <Pressable
+                style={({ pressed }) => [
+                  styles.confirmButton,
+                  pressed && styles.pressed,
+                ]}
+                onPress={handleDelete}
+              >
+                <Text style={styles.buttonText}>Delete</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -159,5 +189,57 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 25,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  dialog: {
+    width: '100%',
+    maxWidth: 360,
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 24,
+  },
+  dialogTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#20243a',
+  },
+  dialogMessage: {
+    fontSize: 15,
+    color: '#666',
+    lineHeight: 22,
+    marginTop: 12,
+  },
+  dialogActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    marginTop: 24,
+    gap: 12,
+  },
+  cancelButton: {
+    minHeight: 44,
+    minWidth: 80,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cancelText: {
+    color: '#666',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  confirmButton: {
+    minHeight: 44,
+    minWidth: 90,
+    backgroundColor: '#D93636',
+    borderRadius: 9,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 16,
   },
 });

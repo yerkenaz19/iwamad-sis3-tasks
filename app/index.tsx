@@ -1,11 +1,12 @@
 
+import { useState } from 'react';
 import {
   View,
   Text,
   FlatList,
   Pressable,
   StyleSheet,
-  Alert,
+  Modal,
 } from 'react-native';
 import { router } from 'expo-router';
 import Animated, {
@@ -15,28 +16,31 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useTasks } from '../context/TasksContext';
 
+type SelectedTask = {
+  id: number;
+  title: string;
+};
+
 export default function TaskListScreen() {
   const { tasks, deleteTask } = useTasks();
+  const [selectedTask, setSelectedTask] =
+    useState<SelectedTask | null>(null);
 
   const handleLongPress = (id: number, title: string) => {
-    Alert.alert(
-      'Delete task',
-      `Are you sure you want to delete "${title}"?`,
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () => deleteTask(id),
-        },
-      ]
-    );
+    setSelectedTask({ id, title });
   };
 
-  const renderTask = ({ item, index }: {
+  const handleDelete = () => {
+    if (selectedTask) {
+      deleteTask(selectedTask.id);
+      setSelectedTask(null);
+    }
+  };
+
+  const renderTask = ({
+    item,
+    index,
+  }: {
     item: { id: number; title: string; notes: string };
     index: number;
   }) => (
@@ -108,6 +112,48 @@ export default function TaskListScreen() {
       >
         <Text style={styles.addButtonText}>+ Add New Task</Text>
       </Pressable>
+
+      <Modal
+        visible={selectedTask !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setSelectedTask(null)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.dialog}>
+            <Text style={styles.dialogTitle}>Delete task</Text>
+
+            <Text style={styles.dialogMessage}>
+              Are you sure you want to delete
+              {' "'}
+              {selectedTask?.title}
+              {'"'}?
+            </Text>
+
+            <View style={styles.dialogActions}>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.cancelButton,
+                  pressed && styles.dialogPressed,
+                ]}
+                onPress={() => setSelectedTask(null)}
+              >
+                <Text style={styles.cancelText}>Cancel</Text>
+              </Pressable>
+
+              <Pressable
+                style={({ pressed }) => [
+                  styles.confirmButton,
+                  pressed && styles.dialogPressed,
+                ]}
+                onPress={handleDelete}
+              >
+                <Text style={styles.confirmText}>Delete</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -210,5 +256,67 @@ const styles = StyleSheet.create({
   },
   pressedButton: {
     opacity: 0.8,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  dialog: {
+    width: '100%',
+    maxWidth: 360,
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 24,
+    elevation: 8,
+  },
+  dialogTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#20243a',
+  },
+  dialogMessage: {
+    fontSize: 15,
+    color: '#666',
+    lineHeight: 22,
+    marginTop: 12,
+  },
+  dialogActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    marginTop: 24,
+    gap: 12,
+  },
+  cancelButton: {
+    minHeight: 44,
+    minWidth: 80,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+  },
+  cancelText: {
+    color: '#666',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  confirmButton: {
+    minHeight: 44,
+    minWidth: 90,
+    backgroundColor: '#D93636',
+    borderRadius: 9,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+  },
+  confirmText: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: 'bold',
+  },
+  dialogPressed: {
+    opacity: 0.7,
   },
 });
